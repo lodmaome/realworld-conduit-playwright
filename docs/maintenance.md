@@ -61,7 +61,7 @@ build broke, with no new upstream commit involved: the nightly run is what shows
    This must print nothing and exit 1. The same command with `localhost:8080/api` must print a
    file. (The `sh -c` matters on Windows: Git Bash otherwise rewrites the container path.)
 
-3. **Backend override:** while `docker/backend/Dockerfile` exists, compare it with upstream's Dockerfile
+3. **Backend override:** while the backend has a `dockerfile_inline` in the compose file, compare it with upstream's Dockerfile
    at the new commit (image tags, build commands), and check whether the new commit still needs the
    patched package. If it doesn't, delete the override (ADR-0002, third amendment).
 
@@ -160,19 +160,19 @@ dashboard. When you are done, delete the rehearsal branch. See the amendment to
 
 ## When something breaks
 
-| Symptom                                                            | Cause and fix                                                                                                                                                                            |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `failed to connect to the docker API`                              | Docker Desktop isn't running. Start it, wait for the daemon                                                                                                                              |
-| A visual test fails with "must run in the pinned Playwright image" | You ran the visual project directly on the host (`npx playwright test --project=visual`). Use `npm run test:visual`, which runs it in the container                                      |
-| A visual test fails with a small pixel diff                        | A real change, or the baseline is from another image. Open the diff in the report; never regenerate to make it pass without looking                                                      |
-| An a11y test fails with a diff of `rule (impact) xCount` lines     | A new violation (regression) or a fixed one (record is stale). Attached `axe-violations.json` has the selectors                                                                          |
-| A local report shows tests you didn't just run                     | Results append across runs. `npm run clean:results` first                                                                                                                                |
-| `allure generate` produces an old report                           | It doesn't clean its output; use `npm run allure:generate`, which does                                                                                                                   |
-| Ports 4200 or 8080 already in use                                  | Change `FRONTEND_PORT` / `BACKEND_PORT` in `.env`, and `API_BASE_URL` / `FRONTEND_BASE_URL` to match                                                                                     |
-| The tag check fails on a quarantine                                | Expired, malformed, or missing its reason. The message says which and where                                                                                                              |
-| The publish job fails on the analytics check                       | Allure's report template changed. Update the strip in `tools/ci/generate-allure-report.mjs`; do not publish with the check disabled                                                      |
-| `NU1902` or `NU1903` stops the backend build                       | A new advisory against a package the pinned backend uses. Look for an upstream commit with the fix and bump; if none has it, patch the version in `docker/backend/Dockerfile` (ADR-0002) |
-| The nightly run is red                                             | Nothing alerts you. Read the failing step before assuming one cause (`gh run list --workflow ci.yml --event schedule`)                                                                   |
+| Symptom                                                            | Cause and fix                                                                                                                                                                                  |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `failed to connect to the docker API`                              | Docker Desktop isn't running. Start it, wait for the daemon                                                                                                                                    |
+| A visual test fails with "must run in the pinned Playwright image" | You ran the visual project directly on the host (`npx playwright test --project=visual`). Use `npm run test:visual`, which runs it in the container                                            |
+| A visual test fails with a small pixel diff                        | A real change, or the baseline is from another image. Open the diff in the report; never regenerate to make it pass without looking                                                            |
+| An a11y test fails with a diff of `rule (impact) xCount` lines     | A new violation (regression) or a fixed one (record is stale). Attached `axe-violations.json` has the selectors                                                                                |
+| A local report shows tests you didn't just run                     | Results append across runs. `npm run clean:results` first                                                                                                                                      |
+| `allure generate` produces an old report                           | It doesn't clean its output; use `npm run allure:generate`, which does                                                                                                                         |
+| Ports 4200 or 8080 already in use                                  | Change `FRONTEND_PORT` / `BACKEND_PORT` in `.env`, and `API_BASE_URL` / `FRONTEND_BASE_URL` to match                                                                                           |
+| The tag check fails on a quarantine                                | Expired, malformed, or missing its reason. The message says which and where                                                                                                                    |
+| The publish job fails on the analytics check                       | Allure's report template changed. Update the strip in `tools/ci/generate-allure-report.mjs`; do not publish with the check disabled                                                            |
+| `NU1902` or `NU1903` stops the backend build                       | A new advisory against a package the pinned backend uses. Look for an upstream commit with the fix and bump; if none has it, patch the version in the backend's `dockerfile_inline` (ADR-0002) |
+| The nightly run is red                                             | Nothing alerts you. Read the failing step before assuming one cause (`gh run list --workflow ci.yml --event schedule`)                                                                         |
 
 ## CI, in one place
 

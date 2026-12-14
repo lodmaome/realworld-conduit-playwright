@@ -25,27 +25,9 @@ describe('readPins', () => {
   });
 });
 
-describe('readPins with a named upstream context', () => {
-  const named = `
-    build:
-      context: ./backend
-      additional_contexts:
-        upstream: https://github.com/realworld-apps/aspnetcore-realworld-example-app.git#${'e'.repeat(40)}
-`;
-
-  it('reads the pin', () => {
-    assert.equal(readPins(named).get('aspnetcore-realworld-example-app'), 'e'.repeat(40));
-  });
-
-  it('sees a move from the plain form to the named one', () => {
-    assert.deepEqual(backendPinChange(compose('a'.repeat(40)), named), {
-      from: 'a'.repeat(40),
-      to: 'e'.repeat(40),
-    });
-  });
-
+describe("this repository's compose file", () => {
   // A restructured compose file must not leave the check silently reading nothing.
-  it("finds the backend pin in this repository's compose file", () => {
+  it('still yields the backend pin', () => {
     const real = readPins(readFileSync('docker/docker-compose.yml', 'utf8'));
     assert.match(real.get('aspnetcore-realworld-example-app') ?? '', /^[0-9a-f]{40}$/);
   });

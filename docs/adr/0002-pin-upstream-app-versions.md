@@ -161,8 +161,8 @@ builds with warnings as errors, so `dotnet restore` failed. Unlike in October, *
 not fix it**: the lock files of the five upstream commits checked, including the tip of `master`
 (`0b35992`), all resolved 10.0.2, and upstream had no issue or pull request about it on 2026-12-14.
 
-**Decision.** `docker/backend/Dockerfile` builds the same pinned source (`8aa617a`, now passed in as a
-named build context) and pins that one package to the patched 10.0.16 with NuGet's central transitive
+**Decision.** An inline Dockerfile in `docker-compose.yml` builds the same pinned source (`8aa617a`) and
+pins that one package to the patched 10.0.16 with NuGet's central transitive
 pinning. The audit and warnings-as-errors stay on.
 
 **Measured.** The patched build ran upstream's own format check and integration tests and published
@@ -174,9 +174,15 @@ hide the next advisory too. Waiting for upstream: the nightly run stays red for 
 [0006](0006-backend-database-provider.md)'s preference for the unmodified backend is what this gives up:
 one package version differs, and `--locked-mode` is replaced by a re-evaluated restore.
 
-**Costs.** The Dockerfile repeats upstream's build and runtime stages, including the two image tags, so a
+**A first attempt failed on CI only.** It kept the Dockerfile in `docker/backend/` and passed upstream
+in as a named build context. It built locally, and on the runner `COPY --from=upstream` failed on a
+temporary git pack file under `.git/modules`, so the named context carried the repository's git data
+while it was still being written. Upstream as the main context, the form that already built on CI, avoids
+that. The difference did not reproduce locally.
+
+**Costs.** The inline Dockerfile repeats upstream's build and runtime stages, including the two image tags, so a
 pin bump has to re-read upstream's Dockerfile. **Delete the override** when the pin reaches a commit that
-resolves 10.0.16 or later: restore `context:` to the git URL and remove `docker/backend/`. If upstream
+resolves 10.0.16 or later: remove `dockerfile_inline`, so upstream's Dockerfile is used again. If upstream
 names the package itself or requires a newer one first, the restore should fail on a duplicate or a
 downgrade; that is expected from NuGet's rules and has not been tried.
 

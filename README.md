@@ -66,7 +66,7 @@ controls the test environment.
 Both are built from their upstream source at a pinned commit (see
 [ADR-0002](docs/adr/0002-pin-upstream-app-versions.md)), not vendored into this repo.
 The backend build raises one vulnerable package to its patched version
-([`docker/backend/Dockerfile`](docker/backend/Dockerfile)).
+([`docker-compose.yml`](docker/docker-compose.yml), inline Dockerfile).
 The frontend needs a small patch to point it at a self-hosted backend — see
 [ADR-0005](docs/adr/0005-frontend-custom-docker-build.md) before assuming a routine
 Docker setup. The backend runs against its SQLite default; since the pin moved on 2026-11-04 its

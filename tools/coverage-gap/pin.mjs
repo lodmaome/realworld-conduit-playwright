@@ -7,9 +7,7 @@
 export const BACKEND_REPO = 'aspnetcore-realworld-example-app';
 
 /**
- * The commit each app repo is pinned to, from `<repo url>.git#<sha>` build contexts: the
- * main `context:` or the named `upstream:` one. Both are read because a comparison spans both
- * forms of the compose file.
+ * The commit each app repo is pinned to, from `context: <repo url>.git#<sha>` lines.
  * @param {string} composeText
  * @returns {Map<string, string>} repo name to sha
  */
@@ -17,7 +15,7 @@ export function readPins(composeText) {
   /** @type {Map<string, string>} */
   const pins = new Map();
   for (const [, repo, sha] of composeText.matchAll(
-    /(?:context|upstream):\s*\S*\/([^/\s]+?)\.git#([0-9a-f]{7,40})/g,
+    /context:\s*\S*\/([^/\s]+?)\.git#([0-9a-f]{7,40})/g,
   )) {
     if (repo && sha) pins.set(repo, sha);
   }
