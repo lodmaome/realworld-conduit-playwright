@@ -82,8 +82,9 @@ Grounded in what is open now, most useful first. None is required for the v1 sco
    rewrite its `known-issue` test to assert the fix, as the [runbook](maintenance.md) describes.
 5. **Be told when the nightly run goes red** (small). It was red for 21 scheduled runs in a row from
    2026-10-15, and for a 22nd on 2026-11-05 ([0002](adr/0002-pin-upstream-app-versions.md), amendment).
-   Nothing was decided about alerting, and the same class of failure can come back: the backend build
-   reads advisory data and image tags that a pin does not hold.
+   It happened again, for 21 scheduled runs from 2026-11-22 (second amendment there, 2026-12-14). Nothing
+   has been built for alerting yet, and the same class of failure can come back: the build reads advisory
+   data and image tags that a pin does not hold.
 
 ## Verification still owed
 

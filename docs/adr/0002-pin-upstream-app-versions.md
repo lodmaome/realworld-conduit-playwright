@@ -144,3 +144,40 @@ what to do about that, nor whether and how to be told when the nightly run goes 
 named and not taken: an alert on a red nightly, and our own Dockerfile for the backend that does not
 fail on audit warnings, which is a step away from running the real, unmodified backend
 ([0006](0006-backend-database-provider.md)).
+
+## Amendment, 2026-12-14: it happened again, and the backend is now patched at build time
+
+The "not solved" above came true. The nightly run was red for 21 scheduled runs, 2026-11-22 to
+2026-12-13, for two unrelated reasons one after the other, and nothing said so.
+
+| Runs               | Failing step          | Cause                                                                                       |
+| ------------------ | --------------------- | ------------------------------------------------------------------------------------------- |
+| 17, 11-22 to 12-09 | Publish the report    | A bug in this repository's publisher ([0011](0011-allure-report-publishing.md), amendment)  |
+| 4, 12-10 to 12-13  | Start the application | An advisory published 2026-12-10, GHSA-jhxf-6qff-p2jg, against `Microsoft.Bcl.Cryptography` |
+
+**The second one.** The backend resolves `Microsoft.Bcl.Cryptography` 10.0.2 transitively
+(`Microsoft.IdentityModel.Tokens` asks for it), the advisory covers 10.0.0 to 10.0.15, and upstream
+builds with warnings as errors, so `dotnet restore` failed. Unlike in October, **bumping the pin could
+not fix it**: the lock files of the five upstream commits checked, including the tip of `master`
+(`0b35992`), all resolved 10.0.2, and upstream had no issue or pull request about it on 2026-12-14.
+
+**Decision.** `docker/backend/Dockerfile` builds the same pinned source (`8aa617a`, now passed in as a
+named build context) and pins that one package to the patched 10.0.16 with NuGet's central transitive
+pinning. The audit and warnings-as-errors stay on.
+
+**Measured.** The patched build ran upstream's own format check and integration tests and published
+10.0.16. Comparing the lock files before and after showed that package and no other. Locally, on the
+patched image: 193 regression, 10 a11y, 10 visual and 18 cross-browser tests passed.
+
+**Rejected.** Demoting `NU1903` from an error: it would leave the vulnerable assembly in the image and
+hide the next advisory too. Waiting for upstream: the nightly run stays red for an unknown time.
+[0006](0006-backend-database-provider.md)'s preference for the unmodified backend is what this gives up:
+one package version differs, and `--locked-mode` is replaced by a re-evaluated restore.
+
+**Costs.** The Dockerfile repeats upstream's build and runtime stages, including the two image tags, so a
+pin bump has to re-read upstream's Dockerfile. **Delete the override** when the pin reaches a commit that
+resolves 10.0.16 or later: restore `context:` to the git URL and remove `docker/backend/`. If upstream
+names the package itself or requires a newer one first, the restore should fail on a duplicate or a
+downgrade; that is expected from NuGet's rules and has not been tried.
+
+**Still open.** Nothing alerts on a red nightly run. This is the second time it went unnoticed for weeks.
