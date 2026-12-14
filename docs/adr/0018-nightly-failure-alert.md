@@ -48,6 +48,11 @@ issue, dry by default.
 - A dry run against real history, judging run 49137495653, reported 21 failed runs since 2026-11-22: 4 at
   "Start the application" and then, further back, "Publish the report". That matches the count made by
   hand in 0002.
+- **Rehearsed on GitHub the same day**, on one issue (#6), from past runs. Judging 48342277022 (a publish
+  failure) opened it, assigned to the owner; judging 49137495653 (the application not starting) updated it
+  and commented that the failure had moved; judging 49282807479 (a pass) closed it with a comment. The CI
+  run for the push that added this workflow also triggered it, and the job was skipped as it should be for
+  anything but a scheduled run.
 
 ## Limits
 
