@@ -59,3 +59,6 @@ backend=<sha>` checks as if a pin were somewhere else. Set `GITHUB_TOKEN`: unaut
 - `publish-branch.mjs` — which branches the report publisher may force-push to: `gh-pages`, or a
   rehearsal branch named `gh-pages-<something>`, and nothing else
   ([ADR-0012](../../docs/adr/0012-flake-handling.md), amendment).
+- `history-check.mjs` — whether report generation recorded this run in Allure's history. It compares the
+  newest entry, not the line count, which stops changing once history reaches `historyLimit`
+  ([ADR-0011](../../docs/adr/0011-allure-report-publishing.md), amendment).

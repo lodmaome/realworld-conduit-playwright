@@ -46,7 +46,7 @@ locally against a throwaway git remote. It:
 
 - tells "the branch doesn't exist yet" apart from a real git failure (`ls-remote` exits 0 with
   no output for the former), so a network or auth error can't reset the trend;
-- refuses to publish if history did not grow;
+- refuses to publish if this run was not recorded in history (amended below; it first required growth);
 - redacts the token from any error, and deliberately attaches no `cause` to rethrown errors,
   because the original message contains the credentialed URL.
 
@@ -110,3 +110,20 @@ a real failure of that kind, and that check corrected one rule.
   ADR-0004's reason for publishing was that reviewers shouldn't need repo access.
 - **A third-party "publish Allure" action** — rejected: it would hide the history and analytics
   behaviour this ADR exists to control, and add a supply-chain dependency.
+
+## Amendment, 2026-12-14: "history did not grow" stopped all publishing at the cap
+
+The publisher refused to publish unless the history file gained a line. `historyLimit: 60` means a full
+history drops its oldest entry for each new one, so from the 61st run the count stayed at 60 and every
+publish failed: 17 scheduled runs, 2026-11-22 to 2026-12-09, each with passing tests. The report and
+flake history on `gh-pages` stayed at 2026-11-21, so those runs are in neither, and the flake budget step
+was never reached.
+
+**Fix.** The publisher now asks whether this run was recorded: the newest entry's `uuid` must differ from
+the previous newest (`tools/ci/history-check.mjs`, unit tested including the full-history case).
+
+**Measured.** Generating against the real 60-entry history gave 60 entries, the oldest gone and the new
+one last. Publishing to a local copy of the real `gh-pages`, the old script failed with the CI error and
+the fixed one published.
+
+**Why it was missed.** The check was exercised only on a history far below the cap.

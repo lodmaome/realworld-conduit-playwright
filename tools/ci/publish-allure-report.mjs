@@ -34,6 +34,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { recordedNewRun } from './history-check.mjs';
 import { assertPublishBranch } from './publish-branch.mjs';
 
 const remote = process.env.PUBLISH_REMOTE;
@@ -61,8 +62,8 @@ function git(args, cwd) {
   }
 }
 
-const countLines = (file) =>
-  existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter(Boolean).length : 0;
+const read = (file) => (existsSync(file) ? readFileSync(file, 'utf8') : '');
+const countLines = (text) => text.split('\n').filter(Boolean).length;
 
 const work = mkdtempSync(join(tmpdir(), 'allure-publish-'));
 try {
@@ -87,9 +88,11 @@ try {
       copyFileSync(join(previous, 'flake-history.jsonl'), flakeHistoryFile);
     }
   }
-  const before = countLines(historyFile);
+  const before = read(historyFile);
   console.log(
-    branchExists ? `Previous history: ${before} run(s)` : `No ${branch} branch yet — first publish`,
+    branchExists
+      ? `Previous history: ${countLines(before)} run(s)`
+      : `No ${branch} branch yet — first publish`,
   );
 
   const generated = spawnSync(
@@ -104,11 +107,11 @@ try {
 
   // Don't publish a report whose history wasn't recorded: the next run would start the
   // trend over and nobody would notice.
-  const after = countLines(historyFile);
-  if (after <= before) {
-    throw new Error(`history did not grow (${before} -> ${after}); refusing to publish`);
+  const after = read(historyFile);
+  if (!recordedNewRun(before, after)) {
+    throw new Error('this run was not added to the history; refusing to publish');
   }
-  console.log(`History now: ${after} run(s)`);
+  console.log(`History now: ${countLines(after)} run(s)`);
 
   // The flake dashboard lives in the same site. It needs this run's flake results; if they
   // are missing, the previous dashboard and history are carried forward instead, because the
