@@ -66,7 +66,8 @@ an npm script, so a developer reproduces a CI run with the same command. Only `@
 `@quarantine` are tags. A fast static job (types, lint, format, tag and quarantine rules, tool
 unit tests, image pin) runs alongside on every trigger. Separately, a weekly job reports when an
 upstream app pin has fallen behind for long enough to look at, and never bumps one
-([0002](adr/0002-pin-upstream-app-versions.md), amendment).
+([0002](adr/0002-pin-upstream-app-versions.md), amendment). A failed nightly run opens a tracking issue
+assigned to the owner, and a passing one closes it ([0018](adr/0018-nightly-failure-alert.md)).
 
 ## Reliability
 

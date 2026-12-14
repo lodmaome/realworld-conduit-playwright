@@ -28,3 +28,4 @@ place with its status updated.
 | [0015](0015-validate-responses-against-the-contract.md)  | Validate real responses against the OpenAPI contract, and supplement its gaps     | Accepted |
 | [0016](0016-cross-browser-smoke.md)                      | Cross-browser smoke: the `ui` smoke tests in Firefox and WebKit, in the full tier | Accepted |
 | [0017](0017-env-and-jwt-signing-key-setup.md)            | Create `.env` and the backend's JWT signing key with one script                   | Accepted |
+| [0018](0018-nightly-failure-alert.md)                    | Alert on a failed nightly run with one tracking issue                             | Accepted |

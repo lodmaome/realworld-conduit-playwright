@@ -1,0 +1,54 @@
+name: Nightly alert
+
+# Tells somebody when the nightly CI run fails (docs/adr/0018-nightly-failure-alert.md). It is a
+# separate workflow so that it still runs when CI is what broke. It opens one issue assigned to the
+# repository owner, updates it after each failed night, comments when the failing step changes, and
+# closes it when a nightly run passes.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: A CI run to judge, as if it had been the nightly one. Uses a rehearsal issue.
+        type: string
+        required: true
+      dry_run:
+        description: Only print what would be done
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+concurrency:
+  group: nightly-alert
+  cancel-in-progress: false
+
+jobs:
+  alert:
+    name: Judge the nightly run
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'schedule' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # No `npm ci`: the script uses only Node's standard library.
+      - name: Open, update or close the alert
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}
+          REHEARSAL: ${{ github.event_name == 'workflow_dispatch' }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=(--run "$RUN_ID")
+          if [ "$REHEARSAL" = "true" ]; then args+=(--rehearsal); fi
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          node tools/ci/nightly-alert.mjs "${args[@]}"

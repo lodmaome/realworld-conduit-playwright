@@ -62,3 +62,6 @@ backend=<sha>` checks as if a pin were somewhere else. Set `GITHUB_TOKEN`: unaut
 - `history-check.mjs` — whether report generation recorded this run in Allure's history. It compares the
   newest entry, not the line count, which stops changing once history reaches `historyLimit`
   ([ADR-0011](../../docs/adr/0011-allure-report-publishing.md), amendment).
+- `nightly-alert.mjs` — opens, updates or closes the "nightly run is failing" issue from a CI run's
+  result; the decisions are in `nightly.mjs`. `--dry-run` writes nothing, `--rehearsal` uses a
+  separately titled issue ([ADR-0018](../../docs/adr/0018-nightly-failure-alert.md)).

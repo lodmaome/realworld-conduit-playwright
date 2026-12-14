@@ -29,6 +29,7 @@ controls the test environment.
 - **[Findings](docs/findings.md)** — the 19 defects and gaps this suite found in the app, each with a reproduction (four have since been fixed upstream)
 - **[How this was built](docs/how-this-was-built.md)** — the AI-assisted process, who did what, and how it was checked
 - **[Architecture decisions](docs/adr/README.md)** — read before changing anything that would contradict them
+- **Nightly failures** open a tracking issue, closed by the next passing run ([ADR-0018](docs/adr/0018-nightly-failure-alert.md))
 - **[Maintenance runbook](docs/maintenance.md)** — bumping pins, quarantining a test, troubleshooting
 - **[Future work](docs/future-work.md)** — what was left out on purpose (mutation testing, security scanning) and what would come next
 
