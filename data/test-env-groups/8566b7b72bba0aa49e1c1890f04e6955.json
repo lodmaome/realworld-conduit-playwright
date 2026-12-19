@@ -1,0 +1,1 @@
+{"id":"8566b7b72bba0aa49e1c1890f04e6955","fullName":"api/comments.spec.ts › adding a comment › refuses an empty body with 422","name":"refuses an empty body with 422","status":"passed","testResultsByEnv":{"default":"a135461355c6ce59f2a02be14331b336"}}

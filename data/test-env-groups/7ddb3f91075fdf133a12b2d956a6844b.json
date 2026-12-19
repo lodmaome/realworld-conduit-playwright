@@ -1,0 +1,1 @@
+{"id":"7ddb3f91075fdf133a12b2d956a6844b","fullName":"ui-mocked/auth.spec.ts › sign-in and session (mocked API) › a rejected sign-in shows the server error and keeps the form","name":"a rejected sign-in shows the server error and keeps the form","status":"passed","testResultsByEnv":{"default":"c6739689587b92fe7dd58b6e660a0695"}}
