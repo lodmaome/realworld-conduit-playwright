@@ -1,0 +1,1 @@
+{"id":"ae5d467dffe29ba158f353eb2fa041ed","fullName":"api/articles.spec.ts › creating an article › refuses a blank title and a missing body with 422","name":"refuses a blank title and a missing body with 422","status":"passed","testResultsByEnv":{"default":"242f625da86b5d2f6e487292578294eb"}}

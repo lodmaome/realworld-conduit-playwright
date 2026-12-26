@@ -1,0 +1,1 @@
+{"id":"e7821ef795abca6fd2afa04882c17c88","fullName":"api/auth.spec.ts › registration › refuses a request with no user object","name":"refuses a request with no user object","status":"passed","testResultsByEnv":{"default":"1dc405fb0893c6b98d041febc22d5495"}}
